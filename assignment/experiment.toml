@@ -1,0 +1,103 @@
+seed = 531
+
+[data]
+speech_sentences = 500
+audio_descriptions = 500
+candidates = 4
+questions_per_clip = 3
+vote_samples = 5
+minimum_votes = 3
+instruction_batch_size = 16  # Text-generation requests, up to 8 instructions each.
+generation_batch_size = 64   # Audio candidates per call. TTA runs two CFG sequences each.
+decode_batch_size = 64
+asr_batch_size = 128
+question_batch_size = 128
+vote_batch_size = 64          # Questions per call, each with vote_samples replies.
+
+[sft]
+learning_rate = 5e-6
+scheduler = "constant"
+warmup_ratio = 0.0
+epochs = 1
+# Number of QA examples per optimizer update.
+batch_size = 16
+# Maximum QA examples per GPU pass. Gradients accumulate across micro-batches.
+# (Lower this first if you hit an OOM error.)
+micro_batch_size = 4
+# Split the micro-batch if its longest estimated token length times the
+# number of examples exceeds this budget.
+micro_batch_tokens = 8192
+
+[dpo]
+learning_rate = 5e-6
+scheduler = "constant"
+warmup_ratio = 0.0
+epochs = 1
+# Number of chosen/rejected pairs per optimizer update.
+batch_size = 8
+# Maximum preference pairs per GPU pass. Gradients accumulate across micro-batches. 
+# (Lower this first if you hit an OOM error.)
+micro_batch_size = 4
+# Estimate each pair's token length from the longer prompt-plus-response sequence.
+# Split the micro-batch if the longest estimate times the pair count exceeds this budget.
+micro_batch_tokens = 8192
+beta = 0.1
+
+[evaluation]
+# 0 evaluates the entire benchmark. Positive values keep that many items at most.
+limit = 0
+qa_batch_size = 128
+tts_generation_batch_size = 256
+tts_decode_batch_size = 64
+asr_batch_size = 64  # Audio clips per Qwen3-ASR batch. Lower this if ASR runs out of memory.
+
+# For Audex, temperature = 0 is greedy and disables top_p and top_k.
+# With sampling enabled, top_p = 1.0 and top_k = 0 disable those filters.
+
+# Generate reading sentences and environmental sound descriptions.
+[sampling.instructions]
+temperature = 0.8
+top_p = 0.9
+top_k = 0
+
+# Write multiple-choice questions about generated clips.
+[sampling.questions]
+temperature = 0.8
+top_p = 0.9
+top_k = 0
+
+# Answer the generated questions to build SFT labels.
+[sampling.vote]
+temperature = 0.8
+top_p = 0.9
+top_k = 0
+
+# Transcribe generated speech to select DPO pairs by WER.
+[sampling.asr]
+temperature = 0.8
+top_p = 1.0
+top_k = 0
+
+# Synthesize speech candidates for training.
+[sampling.training_tts]
+temperature = 1.0
+top_p = 1.0
+top_k = 80
+
+# Synthesize environmental sound candidates for training.
+[sampling.training_tta]
+temperature = 1.0
+top_p = 1.0
+top_k = 80
+
+# Evaluate audio understanding on MMAR, TREA, and MMAU test-mini.
+[sampling.benchmark_qa]
+temperature = 0.8
+top_p = 1.0
+top_k = 0
+
+# Synthesize LibriTTS and CV3-Hard speech before and after DPO.
+[sampling.benchmark_tts]
+temperature = 1.0
+top_p = 1.0
+top_k = 80
