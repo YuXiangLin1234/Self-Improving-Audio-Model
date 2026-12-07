@@ -47,7 +47,7 @@ There are two ways to run:
 - **Submit to Slurm** runs all three stages in one batch job with the default settings. Use it for the baseline.
 - **Run stages one at a time** on an interactive GPU allocation. Use it to debug one stage, change settings with `--config`, or reuse earlier data with `--data-from`.
 
-#### ### Run the full pipeline with Slurm
+#### Run the full pipeline with Slurm
 
 Copy the Slurm template once and fill in your own `account` and `partition` in `.env.slurm`.
 
